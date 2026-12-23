@@ -3,36 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tshongpoen Norbu — Earn & Buy Safely Across Bhutan</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
-    body { background: #fafaf9; color: #1c1917; padding-bottom: 88px; line-height: 1.45; }
-    header { background: #b45309; color: #ffffff; padding: 18px 16px; position: sticky; top: 0; z-index: 10; }
-    .wrap { max-width: 600px; margin: 0 auto; }
-    .top-row { display: flex; justify-content: space-between; align-items: center; }
-    h1 { font-size: 1.3rem; }
-    .pill { background: rgba(255,255,255,0.22); padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; }
-    .sub { font-size: 0.88rem; margin-top: 6px; }
-    .main { max-width: 600px; margin: 0 auto; padding: 14px; }
-    .banner { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 12px; padding: 12px; font-size: 0.85rem; color: #7c2d12; margin-bottom: 14px; }
-    .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
-    select { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #d6d3d1; background: #ffffff; font-size: 0.92rem; font-weight: bold; }
-    h2 { font-size: 1.05rem; margin-bottom: 10px; }
-    .card { background: #ffffff; border: 1px solid #e7e5e4; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-    .tag { background: #f5f5f4; color: #57534e; font-size: 0.74rem; font-weight: bold; padding: 3px 8px; border-radius: 6px; }
-    .price { color: #b45309; font-size: 1.08rem; font-weight: bold; }
-    .title { font-size: 1.05rem; font-weight: bold; margin-bottom: 4px; }
-    .info { font-size: 0.85rem; color: #57534e; margin-bottom: 12px; }
-    .btn { display: block; width: 100%; text-align: center; padding: 12px; border-radius: 10px; text-decoration: none; font-weight: bold; font-size: 0.95rem; cursor: pointer; }
-    .btn-green { background: #15803d; color: #ffffff; }
-    .btn-orange { background: #c2410c; color: #ffffff; }
-    .btn-gray { background: #f5f5f4; color: #1c1917; border: 1px solid #d6d3d1; }
-    .voice-box { background: #f0fdf4; border: 1px dashed #86efac; border-radius: 14px; padding: 14px; text-align: center; margin-top: 16px; }
-    .voice-box p { font-size: 0.85rem; color: #166534; margin: 6px 0 12px; }
-    .footer-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #ffffff; border-top: 1px solid #e7e5e4; padding: 10px 14px; z-index: 20; }
-    .footer-grid { max-width: 600px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  </style>
+  <title>Tshongpoen Norbu — Earn &amp; Buy Safely Across Bhutan</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
@@ -53,122 +25,101 @@
   </div>
 
   <div class="filters">
-    <select id="dzFilter" onchange="filterCards()">
+    <select id="dzFilter" onchange="renderCards()">
       <option value="All">All Dzongkhags</option>
       <option value="Trashigang">Trashigang</option>
       <option value="Thimphu">Thimphu</option>
       <option value="Paro">Paro</option>
       <option value="Mongar">Mongar</option>
+      <option value="Bumthang">Bumthang</option>
+      <option value="Phuentsholing">Phuentsholing</option>
     </select>
 
-    <select id="catFilter" onchange="filterCards()">
+    <select id="catFilter" onchange="renderCards()">
       <option value="All">All Categories</option>
-      <option value="Farm">Farm Produce &amp; Goods</option>
-      <option value="Local">Local Help &amp; Trades</option>
-      <option value="Digital">Online / Digital Tasks</option>
+      <option value="Farm Produce & Goods">Farm Produce &amp; Goods</option>
+      <option value="Local Help & Trades">Local Help &amp; Trades</option>
+      <option value="Online / Digital Tasks">Online / Digital Tasks</option>
     </select>
   </div>
 
-  <h2>Available Offers</h2>
-
-  <div class="card" data-dz="Trashigang" data-cat="Farm">
-    <div class="card-head">
-      <span class="tag">Farm Produce &amp; Goods</span>
-      <span class="price">Nu. 650</span>
-    </div>
-    <div class="title">Pure Wild Forest Honey (1 Litre Bottle)</div>
-    <div class="info">Karma Dorji &bull; Trashigang (Kanglung)</div>
-    <a class="btn btn-green order-btn" href="#order" target="_blank">Order / Hire via DK Escrow</a>
+  <div class="head-row">
+    <h2>Available Offers</h2>
+    <span class="count" id="countLabel"></span>
   </div>
 
-  <div class="card" data-dz="Thimphu" data-cat="Digital">
-    <div class="card-head">
-      <span class="tag">Online / Digital Tasks</span>
-      <span class="price">Nu. 500</span>
-    </div>
-    <div class="title">Social Media Poster, CV &amp; Menu Design</div>
-    <div class="info">Pema Choden &bull; Thimphu (Motithang)</div>
-    <a class="btn btn-green order-btn" href="#order" target="_blank">Order / Hire via DK Escrow</a>
-  </div>
-
-  <div class="card" data-dz="Trashigang" data-cat="Farm">
-    <div class="card-head">
-      <span class="tag">Farm Produce &amp; Goods</span>
-      <span class="price">Nu. 1200</span>
-    </div>
-    <div class="title">Organic Red Rice (10 kg Bag)</div>
-    <div class="info">Tashi Wangchuk &bull; Trashigang (Radhi)</div>
-    <a class="btn btn-green order-btn" href="#order" target="_blank">Order / Hire via DK Escrow</a>
-  </div>
-
-  <div class="card" data-dz="Paro" data-cat="Local">
-    <div class="card-head">
-      <span class="tag">Local Help &amp; Trades</span>
-      <span class="price">Nu. 800</span>
-    </div>
-    <div class="title">Local Taxi Delivery &amp; Airport Pickup</div>
-    <div class="info">Sonam Tobgay &bull; Paro (Tshongdue)</div>
-    <a class="btn btn-green order-btn" href="#order" target="_blank">Order / Hire via DK Escrow</a>
-  </div>
-
-  <div class="card" data-dz="Mongar" data-cat="Digital">
-    <div class="card-head">
-      <span class="tag">Online / Digital Tasks</span>
-      <span class="price">Nu. 400</span>
-    </div>
-    <div class="title">Dzongkha-English Typing &amp; Excel Data Entry</div>
-    <div class="info">Dechen Zangmo &bull; Mongar (Mongar Town)</div>
-    <a class="btn btn-green order-btn" href="#order" target="_blank">Order / Hire via DK Escrow</a>
-  </div>
+  <div id="cardsContainer"></div>
 
   <div class="voice-box">
     <h3>Farmer or Prefer Not to Type?</h3>
     <p>Send a 15-second voice note in Dzongkha, Tshangla, or Lhotshamkha + 1 photo. We will list your item for free!</p>
-    <a id="voiceLink" class="btn btn-green" href="#voice" target="_blank">Send Voice Note on WhatsApp</a>
+    <a id="voiceLink" class="btn btn-green" href="#" target="_blank">Send Voice Note on WhatsApp</a>
   </div>
 </div>
 
 <div class="footer-bar">
   <div class="footer-grid">
-    <a id="earnLink" class="btn btn-orange" href="#earn" target="_blank">+ Start Earning (2 Min)</a>
-    <a id="helpLink" class="btn btn-gray" href="#help" target="_blank">Ask on WhatsApp</a>
+    <a id="earnLink" class="btn btn-orange" href="#" target="_blank">+ Start Earning (2 Min)</a>
+    <a id="helpLink" class="btn btn-gray" href="#" target="_blank">Ask on WhatsApp</a>
   </div>
 </div>
 
+<script src="listings.js"></script>
 <script>
   var SLASH = String.fromCharCode(47);
-  var PHONE = "97517339279";
-  var FORM_ID = "dJ7qUWB5mRi4MKay8";
 
-  function makeWaLink(message) {
-    var domain = "https:" + SLASH + SLASH + "wa.me" + SLASH + PHONE;
-    return domain + "?text=" + encodeURIComponent(message);
+  function waUrl(msg) {
+    return "https:" + SLASH + SLASH + "wa.me" + SLASH + PHONE + "?text=" + encodeURIComponent(msg);
   }
 
   document.getElementById("earnLink").href = "https:" + SLASH + SLASH + "forms.gle" + SLASH + FORM_ID;
-  document.getElementById("voiceLink").href = makeWaLink("Kuzuzangpo Tshongpoen Norbu! I want to list my item or service by voice note.");
-  document.getElementById("helpLink").href = makeWaLink("Kuzuzangpo Tshongpoen Norbu! I need help finding a product or worker.");
+  document.getElementById("voiceLink").href = waUrl("Kuzuzangpo Tshongpoen Norbu! I want to list my item or service by voice note.");
+  document.getElementById("helpLink").href = waUrl("Kuzuzangpo Tshongpoen Norbu! I need help finding a product or worker.");
 
-  var orderButtons = document.getElementsByClassName("order-btn");
-  for (var i = 0; i < orderButtons.length; i++) {
-    var card = orderButtons[i].parentElement;
-    var title = card.getElementsByClassName("title")[0].textContent;
-    var price = card.getElementsByClassName("price")[0].textContent;
-    var info = card.getElementsByClassName("info")[0].textContent;
-    var msg = "Kuzuzangpo Tshongpoen Norbu! I want to order/hire:\n- " + title + "\n- " + info + "\n- Price: " + price + "\nPlease share the DK QR code for safe escrow.";
-    orderButtons[i].href = makeWaLink(msg);
-  }
-
-  function filterCards() {
+  function renderCards() {
     var dz = document.getElementById("dzFilter").value;
     var cat = document.getElementById("catFilter").value;
-    var cards = document.getElementsByClassName("card");
-    for (var i = 0; i < cards.length; i++) {
-      var matchDz = (dz === "All" || cards[i].getAttribute("data-dz") === dz);
-      var matchCat = (cat === "All" || cards[i].getAttribute("data-cat") === cat);
-      cards[i].style.display = (matchDz && matchCat) ? "block" : "none";
+    var box = document.getElementById("cardsContainer");
+    var label = document.getElementById("countLabel");
+    var html = "";
+    var total = 0;
+
+    for (var i = 0; i < OFFERS.length; i++) {
+      var item = OFFERS[i];
+      if ((dz === "All" || item.dzongkhag === dz) && (cat === "All" || item.category === cat)) {
+        total++;
+        var orderMsg =
+          "Kuzuzangpo Tshongpoen Norbu! I want to order/hire:\n" +
+          "- " + item.item + "\n" +
+          "- Earner: " + item.name + " (" + item.dzongkhag + " - " + item.town + ")\n" +
+          "- Price: Nu. " + item.price + "\n" +
+          "Please share the DK QR code for safe escrow.";
+
+        var imgTag = item.image
+          ? '<img class="card-img" src="' + item.image + '" alt="' + item.item + '" onerror="this.style.display=\'none\'" />'
+          : '';
+
+        html +=
+          '<div class="card">' +
+            imgTag +
+            '<div class="card-head">' +
+              '<span class="tag">' + item.category + '</span>' +
+              '<span class="price">Nu. ' + item.price + '</span>' +
+            '</div>' +
+            '<div class="title">' + item.item + '</div>' +
+            '<div class="info">' + item.name + ' &bull; ' + item.dzongkhag + ' (' + item.town + ')</div>' +
+            '<a class="btn btn-green" href="' + waUrl(orderMsg) + '" target="_blank">Order / Hire via DK Escrow</a>' +
+          '</div>';
+      }
     }
+
+    label.textContent = total + " listed";
+    box.innerHTML = total === 0
+      ? '<div class="card" style="text-align:center;color:#57534e;">No listings in this filter yet. Tap Ask on WhatsApp below!</div>'
+      : html;
   }
+
+  renderCards();
 </script>
 </body>
 </html>
