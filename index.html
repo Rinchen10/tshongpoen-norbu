@@ -24,6 +24,11 @@
     Buyers pay safely via DK QR. Earners get <b>95%</b> right after delivery (5% platform fee).
   </div>
 
+  <div class="search-wrap">
+    <span class="search-icon">&#128269;</span>
+    <input type="text" id="searchInput" class="search-input" placeholder="Search honey, potato, poster design, Kanglung..." oninput="renderCards()" />
+  </div>
+
   <div class="filters">
     <select id="dzFilter" onchange="renderCards()">
       <option value="All">All Dzongkhags</option>
@@ -104,6 +109,7 @@
   }
 
   function renderCards() {
+    var query = (document.getElementById("searchInput").value || "").toLowerCase().trim();
     var dz = document.getElementById("dzFilter").value.toLowerCase();
     var cat = document.getElementById("catFilter").value.toLowerCase();
     var box = document.getElementById("cardsContainer");
@@ -116,11 +122,13 @@
       var item = list[i];
       var itemDz = item.dzongkhag.toLowerCase();
       var itemCat = item.category.toLowerCase();
+      var searchable = (item.item + " " + item.name + " " + item.dzongkhag + " " + item.category).toLowerCase();
 
+      var matchQuery = (query === "") || (searchable.indexOf(query) !== -1);
       var matchDz = (dz === "all") || (itemDz.indexOf(dz) !== -1) || (dz === "thimphu" && itemDz.indexOf("tphu") !== -1);
       var matchCat = (cat === "all") || (itemCat.indexOf(cat) !== -1);
 
-      if (matchDz && matchCat) {
+      if (matchQuery && matchDz && matchCat) {
         total++;
         var orderMsg =
           "Kuzuzangpo Tshongpoen Norbu! I want to order/hire:\n" +
@@ -147,7 +155,7 @@
 
     label.textContent = total + " listed";
     box.innerHTML = total === 0
-      ? '<div class="card" style="text-align:center;color:#57534e;">No listings in this filter yet. Tap Ask on WhatsApp below!</div>'
+      ? '<div class="card" style="text-align:center;color:#475569;grid-column:1/-1;">No matching offers found. Tap <b>Ask on WhatsApp</b> below and we will find someone for you!</div>'
       : html;
   }
 
