@@ -31,13 +31,27 @@
 
   <div class="filters">
     <select id="dzFilter" onchange="renderCards()">
-      <option value="All">All Dzongkhags</option>
-      <option value="Trashigang">Trashigang</option>
-      <option value="Thimphu">Thimphu / Tphu</option>
-      <option value="Paro">Paro</option>
-      <option value="Mongar">Mongar</option>
+      <option value="All">All 20 Dzongkhags</option>
       <option value="Bumthang">Bumthang</option>
-      <option value="Phuentsholing">Phuentsholing</option>
+      <option value="Chukha">Chukha (Phuentsholing)</option>
+      <option value="Dagana">Dagana</option>
+      <option value="Gasa">Gasa</option>
+      <option value="Haa">Haa</option>
+      <option value="Lhuntse">Lhuntse</option>
+      <option value="Mongar">Mongar</option>
+      <option value="Paro">Paro</option>
+      <option value="Pemagatshel">Pemagatshel</option>
+      <option value="Punakha">Punakha</option>
+      <option value="Samdrup Jongkhar">Samdrup Jongkhar</option>
+      <option value="Samtse">Samtse</option>
+      <option value="Sarpang">Sarpang (Gelephu)</option>
+      <option value="Thimphu">Thimphu</option>
+      <option value="Trashigang">Trashigang</option>
+      <option value="Trashiyangtse">Trashiyangtse</option>
+      <option value="Trongsa">Trongsa</option>
+      <option value="Tsirang">Tsirang</option>
+      <option value="Wangdue Phodrang">Wangdue Phodrang</option>
+      <option value="Zhemgang">Zhemgang</option>
     </select>
 
     <select id="catFilter" onchange="renderCards()">
@@ -147,7 +161,7 @@
       var searchable = (item.item + " " + item.name + " " + item.dzongkhag + " " + item.category).toLowerCase();
 
       var matchQuery = (query === "") || (searchable.indexOf(query) !== -1);
-      var matchDz = (dz === "all") || (itemDz.indexOf(dz) !== -1) || (dz === "thimphu" && itemDz.indexOf("tphu") !== -1);
+      var matchDz = (dz === "all") || (itemDz.indexOf(dz) !== -1) || (dz === "thimphu" && itemDz.indexOf("tphu") !== -1) || (dz === "chukha" && (itemDz.indexOf("phuentsholing") !== -1 || itemDz.indexOf("pling") !== -1)) || (dz === "sarpang" && itemDz.indexOf("gelephu") !== -1);
       var matchCat = (cat === "all") || (itemCat.indexOf(cat) !== -1);
 
       if (matchQuery && matchDz && matchCat) {
@@ -213,3 +227,4 @@
 </script>
 </body>
 </html>
+
