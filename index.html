@@ -28,7 +28,7 @@
     <select id="dzFilter" onchange="renderCards()">
       <option value="All">All Dzongkhags</option>
       <option value="Trashigang">Trashigang</option>
-      <option value="Thimphu">Thimphu</option>
+      <option value="Thimphu">Thimphu / Tphu</option>
       <option value="Paro">Paro</option>
       <option value="Mongar">Mongar</option>
       <option value="Bumthang">Bumthang</option>
@@ -37,15 +37,15 @@
 
     <select id="catFilter" onchange="renderCards()">
       <option value="All">All Categories</option>
-      <option value="Farm Produce & Goods">Farm Produce &amp; Goods</option>
-      <option value="Local Help & Trades">Local Help &amp; Trades</option>
-      <option value="Online / Digital Tasks">Online / Digital Tasks</option>
+      <option value="Farm Produce">Farm Produce &amp; Goods</option>
+      <option value="Local Help">Local Help &amp; Trades</option>
+      <option value="Online">Online / Digital Tasks</option>
     </select>
   </div>
 
   <div class="head-row">
     <h2>Available Offers</h2>
-    <span class="count" id="countLabel"></span>
+    <span class="count" id="countLabel">Loading...</span>
   </div>
 
   <div id="cardsContainer"></div>
@@ -67,6 +67,7 @@
 <script src="listings.js"></script>
 <script>
   var SLASH = String.fromCharCode(47);
+  var LIVE_OFFERS = [];
 
   function waUrl(msg) {
     return "https:" + SLASH + SLASH + "wa.me" + SLASH + PHONE + "?text=" + encodeURIComponent(msg);
@@ -76,23 +77,55 @@
   document.getElementById("voiceLink").href = waUrl("Kuzuzangpo Tshongpoen Norbu! I want to list my item or service by voice note.");
   document.getElementById("helpLink").href = waUrl("Kuzuzangpo Tshongpoen Norbu! I need help finding a product or worker.");
 
+  function parseCSV(text) {
+    var rows = [];
+    var row = [];
+    var col = "";
+    var inQuotes = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (inQuotes) {
+        if (c === '"' && text[i + 1] === '"') { col += '"'; i++; }
+        else if (c === '"') { inQuotes = false; }
+        else { col += c; }
+      } else {
+        if (c === '"') { inQuotes = true; }
+        else if (c === ',') { row.push(col.trim()); col = ""; }
+        else if (c === '\n' || c === '\r') {
+          if (c === '\r' && text[i + 1] === '\n') i++;
+          row.push(col.trim());
+          if (row.length > 1 || row[0] !== "") rows.push(row);
+          row = []; col = "";
+        } else { col += c; }
+      }
+    }
+    if (col !== "" || row.length > 0) { row.push(col.trim()); rows.push(row); }
+    return rows;
+  }
+
   function renderCards() {
-    var dz = document.getElementById("dzFilter").value;
-    var cat = document.getElementById("catFilter").value;
+    var dz = document.getElementById("dzFilter").value.toLowerCase();
+    var cat = document.getElementById("catFilter").value.toLowerCase();
     var box = document.getElementById("cardsContainer");
     var label = document.getElementById("countLabel");
+    var list = LIVE_OFFERS.length > 0 ? LIVE_OFFERS : BACKUP_OFFERS;
     var html = "";
     var total = 0;
 
-    for (var i = 0; i < OFFERS.length; i++) {
-      var item = OFFERS[i];
-      if ((dz === "All" || item.dzongkhag === dz) && (cat === "All" || item.category === cat)) {
+    for (var i = 0; i < list.length; i++) {
+      var item = list[i];
+      var itemDz = item.dzongkhag.toLowerCase();
+      var itemCat = item.category.toLowerCase();
+
+      var matchDz = (dz === "all") || (itemDz.indexOf(dz) !== -1) || (dz === "thimphu" && itemDz.indexOf("tphu") !== -1);
+      var matchCat = (cat === "all") || (itemCat.indexOf(cat) !== -1);
+
+      if (matchDz && matchCat) {
         total++;
         var orderMsg =
           "Kuzuzangpo Tshongpoen Norbu! I want to order/hire:\n" +
-          "- " + item.item + "\n" +
-          "- Earner: " + item.name + " (" + item.dzongkhag + " - " + item.town + ")\n" +
-          "- Price: Nu. " + item.price + "\n" +
+          "- Offer: " + item.item + "\n" +
+          "- Earner: " + item.name + " (" + item.dzongkhag + ")\n" +
           "Please share the DK QR code for safe escrow.";
 
         var imgTag = item.image
@@ -104,10 +137,9 @@
             imgTag +
             '<div class="card-head">' +
               '<span class="tag">' + item.category + '</span>' +
-              '<span class="price">Nu. ' + item.price + '</span>' +
             '</div>' +
             '<div class="title">' + item.item + '</div>' +
-            '<div class="info">' + item.name + ' &bull; ' + item.dzongkhag + ' (' + item.town + ')</div>' +
+            '<div class="info">' + item.name + ' &bull; ' + item.dzongkhag + '</div>' +
             '<a class="btn btn-green" href="' + waUrl(orderMsg) + '" target="_blank">Order / Hire via DK Escrow</a>' +
           '</div>';
       }
@@ -119,7 +151,30 @@
       : html;
   }
 
-  renderCards();
+  fetch(SHEET_CSV_URL)
+    .then(function(res) { return res.text(); })
+    .then(function(csvText) {
+      var rows = parseCSV(csvText);
+      var parsed = [];
+      for (var r = 1; r < rows.length; r++) {
+        var cols = rows[r];
+        var showFlag = (cols[6] || "").toLowerCase();
+        if (showFlag === "yes") {
+          parsed.push({
+            name: cols[1] || "Verified Earner",
+            dzongkhag: cols[2] || "Bhutan",
+            category: (cols[3] || "Offer").replace(/^•\s*/, ""),
+            item: cols[4] || "Local Item / Service",
+            image: cols[7] || ""
+          });
+        }
+      }
+      LIVE_OFFERS = parsed;
+      renderCards();
+    })
+    .catch(function() {
+      renderCards();
+    });
 </script>
 </body>
 </html>
