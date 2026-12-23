@@ -14,19 +14,19 @@
       <h1>Tshongpoen Norbu</h1>
       <span class="pill">DK Escrow &bull; 5% Fee</span>
     </div>
-    <p class="sub">Simple marketplace for every Bhutanese farmer, student &amp; worker.</p>
+    <p class="sub">Trusted marketplace for every Bhutanese farmer, student &amp; worker.</p>
   </div>
 </header>
 
 <div class="main">
   <div class="banner">
     <strong>100% Safe DK Payment Protection</strong><br />
-    Buyers pay safely via DK QR. Earners get <b>95%</b> right after delivery (5% platform fee).
+    Buyers pay safely via DK QR. Earners receive <b>95%</b> immediately after delivery (5% platform fee).
   </div>
 
   <div class="search-wrap">
     <span class="search-icon">&#128269;</span>
-    <input type="text" id="searchInput" class="search-input" placeholder="Search honey, potato, poster design, Kanglung..." oninput="renderCards()" />
+    <input type="text" id="searchInput" class="search-input" placeholder="Search honey, potato, cake, design, Kanglung..." oninput="renderCards()" />
   </div>
 
   <div class="filters">
@@ -57,7 +57,7 @@
 
   <div class="voice-box">
     <h3>Farmer or Prefer Not to Type?</h3>
-    <p>Send a 15-second voice note in Dzongkha, Tshangla, or Lhotshamkha + 1 photo. We will list your item for free!</p>
+    <p>Send a 15-second voice note in Dzongkha, Tshangla, or Lhotshamkha + 1 photo. We will list your offer for free!</p>
     <a id="voiceLink" class="btn btn-green" href="#" target="_blank">Send Voice Note on WhatsApp</a>
   </div>
 </div>
@@ -82,11 +82,30 @@
   document.getElementById("voiceLink").href = waUrl("Kuzuzangpo Tshongpoen Norbu! I want to list my item or service by voice note.");
   document.getElementById("helpLink").href = waUrl("Kuzuzangpo Tshongpoen Norbu! I need help finding a product or worker.");
 
+  function resolvePhotoUrl(raw) {
+    if (!raw) return "";
+    var val = raw.trim();
+    // Auto-convert Google Drive share links from Google Form File Upload into direct images
+    var driveMatch = val.match(/[-\w]{25,}/);
+    if (val.indexOf("https://google.com") !== -1 && driveMatch) {
+      return "https:" + SLASH + SLASH + "https://googleusercontent.com" + SLASH + "d" + SLASH + driveMatch[0];
+    }
+    return val;
+  }
+
+  function getFallbackBanner(category) {
+    var cat = category.toLowerCase();
+    if (cat.indexOf("farm") !== -1) {
+      return '<div class="media-fallback fb-farm"><span class="fb-icon">&#127806;</span><span>Farm Produce &amp; Local Goods</span></div>';
+    }
+    if (cat.indexOf("online") !== -1 || cat.indexOf("digital") !== -1) {
+      return '<div class="media-fallback fb-digital"><span class="fb-icon">&#128187;</span><span>Digital &amp; Online Service</span></div>';
+    }
+    return '<div class="media-fallback fb-local"><span class="fb-icon">&#128736;</span><span>Local Help &amp; Trades</span></div>';
+  }
+
   function parseCSV(text) {
-    var rows = [];
-    var row = [];
-    var col = "";
-    var inQuotes = false;
+    var rows = [], row = [], col = "", inQuotes = false;
     for (var i = 0; i < text.length; i++) {
       var c = text[i];
       if (inQuotes) {
@@ -136,18 +155,23 @@
           "- Earner: " + item.name + " (" + item.dzongkhag + ")\n" +
           "Please share the DK QR code for safe escrow.";
 
-        var imgTag = item.image
-          ? '<img class="card-img" src="' + item.image + '" alt="' + item.item + '" onerror="this.style.display=\'none\'" />'
-          : '';
+        var photoSrc = resolvePhotoUrl(item.image);
+        var fallbackHtml = getFallbackBanner(item.category);
+        var mediaHtml = photoSrc
+          ? '<div class="card-media"><img src="' + photoSrc + '" alt="' + item.item + '" onerror="this.parentElement.innerHTML=\'' + fallbackHtml.replace(/'/g, "\\'") + '\'" /></div>'
+          : '<div class="card-media">' + fallbackHtml + '</div>';
 
         html +=
           '<div class="card">' +
-            imgTag +
-            '<div class="card-head">' +
-              '<span class="tag">' + item.category + '</span>' +
+            '<div>' +
+              mediaHtml +
+              '<div class="card-head">' +
+                '<span class="tag">' + item.category + '</span>' +
+                '<span class="badge-verified">&#10003; Verified</span>' +
+              '</div>' +
+              '<div class="title">' + item.item + '</div>' +
+              '<div class="info">' + item.name + ' &bull; ' + item.dzongkhag + '</div>' +
             '</div>' +
-            '<div class="title">' + item.item + '</div>' +
-            '<div class="info">' + item.name + ' &bull; ' + item.dzongkhag + '</div>' +
             '<a class="btn btn-green" href="' + waUrl(orderMsg) + '" target="_blank">Order / Hire via DK Escrow</a>' +
           '</div>';
       }
@@ -167,7 +191,7 @@
       for (var r = 1; r < rows.length; r++) {
         var cols = rows[r];
         var showFlag = (cols[6] || "").toLowerCase();
-        if (showFlag === "yes") {
+        if (cols[1] && showFlag !== "no" && showFlag !== "hide") {
           parsed.push({
             name: cols[1] || "Verified Earner",
             dzongkhag: cols[2] || "Bhutan",
