@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tshongpoen Norbu — Earn &amp; Buy Safely Across Bhutan</title>
+  <title>Tshongpoen Norbu — Fresh From Bhutan's Villages to Every Home</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -20,13 +20,13 @@
 
 <div class="main">
   <div class="banner">
-    <strong>100% Safe DK Payment Protection</strong><br />
-    <b>Village-to-Doorstep Safe Escrow:</b> Pay via DK QR &bull; Sent via local taxi/bus across Bhutan &bull; Farmers get <b>95%</b> upon delivery.
+    <strong>Village-to-Doorstep Safe Escrow</strong><br />
+    Pay safely via DK QR &bull; Delivered via local taxi/bus across Bhutan &bull; Farmers get <b>95%</b> upon delivery.
   </div>
 
   <div class="search-wrap">
     <span class="search-icon">&#128269;</span>
-    <input type="text" id="searchInput" class="search-input" placeholder="Search honey, red rice, datshi, dried chilies, Kanglung, Bumthang..." oninput="renderCards()" />
+    <input type="text" id="searchInput" class="search-input" placeholder="Search honey, red rice, potato, cake, Kanglung..." oninput="renderCards()" />
   </div>
 
   <div class="filters">
@@ -57,7 +57,7 @@
 
   <div class="voice-box">
     <h3>Farmer or Prefer Not to Type?</h3>
-    <p>Send a 15-second voice note in Dzongkha, Tshangla, or Lhotshamkha + 1 photo. We will list your offer for free!</p>
+    <p>Send a 15-second voice note in Dzongkha, Tshangla, or Lhotshamkha + 1 photo. We will list your harvest or skill for free!</p>
     <a id="voiceLink" class="btn btn-green" href="#" target="_blank">Send Voice Note on WhatsApp</a>
   </div>
 </div>
@@ -79,13 +79,12 @@
   }
 
   document.getElementById("earnLink").href = "https:" + SLASH + SLASH + "forms.gle" + SLASH + FORM_ID;
-  document.getElementById("voiceLink").href = waUrl("Kuzuzangpo Tshongpoen Norbu! I want to list my item or service by voice note.");
+  document.getElementById("voiceLink").href = waUrl("Kuzuzangpo Tshongpoen Norbu! I want to list my village product or skill by voice note.");
   document.getElementById("helpLink").href = waUrl("Kuzuzangpo Tshongpoen Norbu! I need help finding a product or worker.");
 
   function resolvePhotoUrl(raw) {
     if (!raw) return "";
     var val = raw.trim();
-    // Auto-convert Google Drive share links from Google Form File Upload into direct images
     var driveMatch = val.match(/[-\w]{25,}/);
     if (val.indexOf("https://google.com") !== -1 && driveMatch) {
       return "https:" + SLASH + SLASH + "https://googleusercontent.com" + SLASH + "d" + SLASH + driveMatch[0];
@@ -96,12 +95,16 @@
   function getFallbackBanner(category) {
     var cat = category.toLowerCase();
     if (cat.indexOf("farm") !== -1) {
-      return '<div class="media-fallback fb-farm"><span class="fb-icon">&#127806;</span><span>Farm Produce &amp; Local Goods</span></div>';
+      return '<div class="media-fallback fb-farm"><span class="fb-icon">&#127806;</span><span>Farm Produce &amp; Village Goods</span></div>';
     }
     if (cat.indexOf("online") !== -1 || cat.indexOf("digital") !== -1) {
       return '<div class="media-fallback fb-digital"><span class="fb-icon">&#128187;</span><span>Digital &amp; Online Service</span></div>';
     }
     return '<div class="media-fallback fb-local"><span class="fb-icon">&#128736;</span><span>Local Help &amp; Trades</span></div>';
+  }
+
+  function handleImgError(imgEl, category) {
+    imgEl.parentElement.innerHTML = getFallbackBanner(category);
   }
 
   function parseCSV(text) {
@@ -152,14 +155,14 @@
         var orderMsg =
           "Kuzuzangpo Tshongpoen Norbu! I want to order/hire:\n" +
           "- Offer: " + item.item + "\n" +
-          "- Earner: " + item.name + " (" + item.dzongkhag + ")\n" +
+          "- Seller: " + item.name + " (" + item.dzongkhag + ")\n" +
           "Please share the DK QR code for safe escrow.";
 
         var photoSrc = resolvePhotoUrl(item.image);
-        var fallbackHtml = getFallbackBanner(item.category);
+        var safeCat = item.category.replace(/'/g, "");
         var mediaHtml = photoSrc
-          ? '<div class="card-media"><img src="' + photoSrc + '" alt="' + item.item + '" onerror="this.parentElement.innerHTML=\'' + fallbackHtml.replace(/'/g, "\\'") + '\'" /></div>'
-          : '<div class="card-media">' + fallbackHtml + '</div>';
+          ? '<div class="card-media"><img src="' + photoSrc + '" alt="' + item.item + '" onerror="handleImgError(this, \'' + safeCat + '\')" /></div>'
+          : '<div class="card-media">' + getFallbackBanner(item.category) + '</div>';
 
         html +=
           '<div class="card">' +
@@ -193,10 +196,10 @@
         var showFlag = (cols[6] || "").toLowerCase();
         if (cols[1] && showFlag !== "no" && showFlag !== "hide") {
           parsed.push({
-            name: cols[1] || "Verified Earner",
+            name: cols[1] || "Verified Farmer",
             dzongkhag: cols[2] || "Bhutan",
             category: (cols[3] || "Offer").replace(/^•\s*/, ""),
-            item: cols[4] || "Local Item / Service",
+            item: cols[4] || "Village Item / Service",
             image: cols[7] || ""
           });
         }
