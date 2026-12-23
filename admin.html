@@ -1,0 +1,399 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tshongpoen Norbu — Fresh From Bhutan's Villages to Every Home</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="top-row">
+      <h1>Tshongpoen Norbu</h1>
+      <span class="pill">DK Escrow &bull; 5% Fee</span>
+    </div>
+    <p class="sub">Fresh from Bhutan's villages to every home &mdash; farm produce, local crafts &amp; everyday help.</p>
+  </div>
+</header>
+
+<div class="main">
+  <div class="banner">
+    <strong>Village-to-Doorstep Safe Escrow</strong><br />
+    Pay safely via DK QR &bull; Sent via local taxi/bus across Bhutan &bull; Farmers get <b>95%</b> upon delivery.
+  </div>
+
+  <div class="search-wrap">
+    <span class="search-icon">&#128269;</span>
+    <input type="text" id="searchInput" class="search-input" placeholder="Search honey, red rice, potato, cake, Kanglung..." oninput="renderCards()" />
+  </div>
+
+  <div class="filters-3">
+    <select id="dzFilter" onchange="renderCards()">
+      <option value="All">All 20 Dzongkhags</option>
+      <option value="Bumthang">Bumthang</option>
+      <option value="Chukha">Chukha (Phuentsholing)</option>
+      <option value="Dagana">Dagana</option>
+      <option value="Gasa">Gasa</option>
+      <option value="Haa">Haa</option>
+      <option value="Lhuntse">Lhuntse</option>
+      <option value="Mongar">Mongar</option>
+      <option value="Paro">Paro</option>
+      <option value="Pemagatshel">Pemagatshel</option>
+      <option value="Punakha">Punakha</option>
+      <option value="Samdrup Jongkhar">Samdrup Jongkhar</option>
+      <option value="Samtse">Samtse</option>
+      <option value="Sarpang">Sarpang (Gelephu)</option>
+      <option value="Thimphu">Thimphu</option>
+      <option value="Trashigang">Trashigang</option>
+      <option value="Trashiyangtse">Trashiyangtse</option>
+      <option value="Trongsa">Trongsa</option>
+      <option value="Tsirang">Tsirang</option>
+      <option value="Wangdue Phodrang">Wangdue Phodrang</option>
+      <option value="Zhemgang">Zhemgang</option>
+    </select>
+
+    <select id="catFilter" onchange="renderCards()">
+      <option value="All">All Categories</option>
+      <option value="Farm Produce">Farm Produce &amp; Goods</option>
+      <option value="Local Help">Local Help &amp; Trades</option>
+      <option value="Online">Online / Digital Tasks</option>
+    </select>
+
+    <select id="delFilter" onchange="renderCards()">
+      <option value="All">All Delivery Options</option>
+      <option value="taxi">All-Bhutan Taxi / Bus</option>
+      <option value="local">Local Pickup Only</option>
+    </select>
+  </div>
+
+  <div class="head-row">
+    <h2>Fresh From Villages &amp; Local Makers</h2>
+    <span class="count" id="countLabel">Loading...</span>
+  </div>
+
+  <div id="cardsContainer"></div>
+
+  <div class="voice-box">
+    <h3>Farmer or Prefer Not to Type?</h3>
+    <p>Send a 15-second voice note in Dzongkha, Tshangla, or Lhotshamkha + 1 photo. We will list your harvest or skill for free!</p>
+    <a id="voiceLink" class="btn btn-green" href="#" target="_blank">Send Voice Note on WhatsApp</a>
+  </div>
+</div>
+
+<div class="footer-bar">
+  <div class="footer-grid">
+    <a id="earnLink" class="btn btn-orange" href="#" target="_blank">+ Start Earning (2 Min)</a>
+    <a id="helpLink" class="btn btn-gray" href="#" target="_blank">Ask on WhatsApp</a>
+  </div>
+</div>
+
+<script src="listings.js"></script>
+<script>
+  var SLASH = String.fromCharCode(47);
+  var LIVE_OFFERS = [];
+
+  function waUrl(msg) {
+    return "https:" + SLASH + SLASH + "wa.me" + SLASH + PHONE + "?text=" + encodeURIComponent(msg);
+  }
+
+  document.getElementById("earnLink").href = "https:" + SLASH + SLASH + "forms.gle" + SLASH + FORM_ID;
+  document.getElementById("voiceLink").href = waUrl("Kuzuzangpo Tshongpoen Norbu! I want to list my village product or skill by voice note.");
+  document.getElementById("helpLink").href = waUrl("Kuzuzangpo Tshongpoen Norbu! I need help finding a product or worker.");
+
+  function getFallbackBanner(category) {
+    var cat = category.toLowerCase();
+    if (cat.indexOf("farm") !== -1) {
+      return '<div class="media-fallback fb-farm"><span class="fb-icon">&#127806;</span><span>Farm Produce &amp; Village Goods</span></div>';
+    }
+    if (cat.indexOf("online") !== -1 || cat.indexOf("digital") !== -1) {
+      return '<div class="media-fallback fb-digital"><span class="fb-icon">&#128187;</span><span>Digital &amp; Online Service</span></div>';
+    }
+    return '<div class="media-fallback fb-local"><span class="fb-icon">&#128736;</span><span>Local Help &amp; Trades</span></div>';
+  }
+
+  function handleImgError(imgEl, category) {
+    imgEl.parentElement.innerHTML = getFallbackBanner(category);
+  }
+
+  function parseCSV(text) {
+    var rows = [], row = [], col = "", inQuotes = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (inQuotes) {
+        if (c === '"' && text[i + 1] === '"') { col += '"'; i++; }
+        else if (c === '"') { inQuotes = false; }
+        else { col += c; }
+      } else {
+        if (c === '"') { inQuotes = true; }
+        else if (c === ',') { row.push(col.trim()); col = ""; }
+        else if (c === '\n' || c === '\r') {
+          if (c === '\r' && text[i + 1] === '\n') i++;
+          row.push(col.trim());
+          if (row.length > 1 || row[0] !== "") rows.push(row);
+          row = []; col = "";
+        } else { col += c; }
+      }
+    }
+    if (col !== "" || row.length > 0) { row.push(col.trim()); rows.push(row); }
+    return rows;
+  }
+
+  function renderCards() {
+    var query = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+    var dz = document.getElementById("dzFilter").value.toLowerCase();
+    var cat = document.getElementById("catFilter").value.toLowerCase();
+    var del = document.getElementById("delFilter").value.toLowerCase();
+    var box = document.getElementById("cardsContainer");
+    var label = document.getElementById("countLabel");
+    var list = LIVE_OFFERS.length > 0 ? LIVE_OFFERS : BACKUP_OFFERS;
+    var html = "";
+    var total = 0;
+
+    for (var i = 0; i < list.length; i++) {
+      var item = list[i];
+      var itemDz = item.dzongkhag.toLowerCase();
+      var itemCat = item.category.toLowerCase();
+      var itemDel = (item.delivery || "").toLowerCase();
+      var searchable = (item.item + " " + item.name + " " + item.dzongkhag + " " + item.category + " " + item.price + " " + itemDel).toLowerCase();
+
+      var matchQuery = (query === "") || (searchable.indexOf(query) !== -1);
+      var matchDz = (dz === "all") ||
+        (itemDz.indexOf(dz) !== -1) ||
+        (dz === "thimphu" && itemDz.indexOf("tphu") !== -1) ||
+        (dz === "chukha" && (itemDz.indexOf("phuentsholing") !== -1 || itemDz.indexOf("pling") !== -1)) ||
+        (dz === "sarpang" && itemDz.indexOf("gelephu") !== -1);
+      var matchCat = (cat === "all") || (itemCat.indexOf(cat) !== -1);
+      var matchDel = (del === "all") ||
+        (del === "taxi" && (itemDel.indexOf("taxi") !== -1 || itemDel.indexOf("bus") !== -1)) ||
+        (del === "local" && itemDel.indexOf("local") !== -1);
+
+      if (matchQuery && matchDz && matchCat && matchDel) {
+        total++;
+        var priceText = item.price ? " (Nu. " + item.price + ")" : "";
+        var delText = item.delivery ? "\n- Delivery: " + item.delivery : "";
+        var orderMsg =
+          "Kuzuzangpo Tshongpoen Norbu! I want to order/hire:\n" +
+          "- Offer: " + item.item + priceText + "\n" +
+          "- Seller: " + item.name + " (" + item.dzongkhag + ")" + delText + "\n" +
+          "Please share the DK QR code for safe escrow.";
+
+        var safeCat = item.category.replace(/'/g, "");
+        var mediaHtml = item.image
+          ? '<div class="card-media"><img src="' + item.image + '" alt="' + item.item + '" onerror="handleImgError(this, \'' + safeCat + '\')" /></div>'
+          : '<div class="card-media">' + getFallbackBanner(item.category) + '</div>';
+
+        var priceBadgeHtml = item.price
+          ? '<span class="price-badge">Nu. ' + item.price + '</span>'
+          : '';
+
+        var isTaxi = itemDel.indexOf("taxi") !== -1 || itemDel.indexOf("bus") !== -1;
+        var delBadgeHtml = item.delivery
+          ? '<span class="delivery-pill ' + (isTaxi ? 'del-taxi' : 'del-local') + '">' + (isTaxi ? '&#128652; All-Bhutan Taxi/Bus' : '&#128205; Local Pickup') + '</span>'
+          : '';
+
+        html +=
+          '<div class="card">' +
+            '<div>' +
+              mediaHtml +
+              '<div class="card-head">' +
+                '<span class="tag">' + item.category + '</span>' +
+                '<span class="badge-verified">&#10003; Verified</span>' +
+              '</div>' +
+              '<div class="title-row">' +
+                '<div class="title">' + item.item + '</div>' +
+                priceBadgeHtml +
+              '</div>' +
+              '<div class="meta-row">' +
+                '<span class="info-inline">' + item.name + ' &bull; ' + item.dzongkhag + '</span>' +
+@'
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Founder Dashboard — Tshongpoen Norbu</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .admin-grid { display: grid; grid-template-columns: 1fr; gap: 18px; margin-bottom: 24px; }
+    @media (min-width: 720px) { .admin-grid { grid-template-columns: 1fr 1fr; } }
+    .panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 18px; box-shadow: 0 2px 8px rgba(15,23,42,0.05); }
+    .panel h3 { font-size: 1.05rem; margin-bottom: 12px; color: #0f172a; }
+    .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+    .stat-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; text-align: center; }
+    .stat-num { font-size: 1.4rem; font-weight: 800; color: #0f172a; }
+    .stat-lbl { font-size: 0.76rem; font-weight: 600; color: #64748b; text-transform: uppercase; }
+    .calc-input { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 1.05rem; font-weight: 700; margin-bottom: 12px; }
+    .split-box { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .split-item { padding: 12px; border-radius: 10px; }
+    .split-95 { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+    .split-5 { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+    .split-val { font-size: 1.2rem; font-weight: 800; margin-top: 2px; }
+    .tpl-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; font-size: 0.84rem; color: #334155; margin-bottom: 8px; }
+    .copy-btn { background: #0f172a; color: #fff; border: none; padding: 7px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer; margin-top: 6px; }
+    .earner-row { border-bottom: 1px solid #f1f5f9; padding: 12px 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .earner-row:last-child { border-bottom: none; }
+    .quick-links { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="top-row">
+      <h1>Tshongpoen Norbu &mdash; Admin</h1>
+      <span class="pill">Founder Desk</span>
+    </div>
+    <p class="sub">Manage DK escrow splits, taxi/bus handoffs &amp; verified village earners.</p>
+  </div>
+</header>
+
+<div class="main">
+  <div class="quick-links">
+    <a class="btn btn-orange" href="https://google.com" target="_blank">Open Google Sheet Ledger</a>
+    <a class="btn btn-gray" href="index.html" target="_blank">View Public Site</a>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat-card">
+      <div class="stat-num" id="statTotal">-</div>
+      <div class="stat-lbl">Total Submissions</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="statLive">-</div>
+      <div class="stat-lbl">Live on Site</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="statTaxi">-</div>
+      <div class="stat-lbl">Taxi/Bus Ready</div>
+    </div>
+  </div>
+
+  <div class="admin-grid">
+    <!-- 95% / 5% Escrow Calculator -->
+    <div class="panel">
+      <h3>95% / 5% DK Escrow Calculator</h3>
+      <input type="number" id="dealAmount" class="calc-input" placeholder="Enter Buyer Payment in Nu. (e.g. 1000)" oninput="calcSplit()" />
+      <div class="split-box">
+        <div class="split-item split-95">
+          <div style="font-size:0.75rem;font-weight:700;">EARNER PAYOUT (95%)</div>
+          <div class="split-val" id="out95">Nu. 0</div>
+        </div>
+        <div class="split-item split-5">
+          <div style="font-size:0.75rem;font-weight:700;">YOUR FEE (5%)</div>
+          <div class="split-val" id="out5">Nu. 0</div>
+        </div>
+      </div>
+      <div class="tpl-box" id="receiptPreview">Enter a deal amount above to generate the payout receipt message.</div>
+      <button type="button" class="copy-btn" onclick="copyText('receiptPreview')">Copy Payout Receipt</button>
+    </div>
+
+    <!-- 1-Tap WhatsApp Escrow Templates -->
+    <div class="panel">
+      <h3>WhatsApp Escrow Scripts</h3>
+      <div class="tpl-box" id="tpl1">Kuzuzangpo! To confirm your order safely via DK Escrow, please scan my DK QR code and pay the 100% amount, then share the screenshot. Your money stays protected until delivery.</div>
+      <button type="button" class="copy-btn" onclick="copyText('tpl1')">1. Copy Buyer QR Request</button>
+
+      <div class="tpl-box" id="tpl2" style="margin-top:10px;">Kuzuzangpo! Payment is secured in Tshongpoen Norbu DK Escrow. Please send the item via local taxi/bus and reply with 1 photo of the package + taxi/bus number plate &amp; driver phone.</div>
+      <button type="button" class="copy-btn" onclick="copyText('tpl2')">2. Copy Farmer Dispatch &amp; Taxi Photo</button>
+    </div>
+  </div>
+
+  <!-- Live Earner Directory with Private Payout Numbers -->
+  <div class="panel">
+    <h3>Earner Directory &amp; Payout Accounts (From Google Sheet)</h3>
+    <div id="earnerList">Loading submissions from Google Sheet...</div>
+  </div>
+</div>
+
+<script src="listings.js"></script>
+<script>
+  var SLASH = String.fromCharCode(47);
+
+  function calcSplit() {
+    var amt = parseFloat(document.getElementById("dealAmount").value) || 0;
+    var p95 = Math.round(amt * 0.95 * 100) / 100;
+    var p5 = Math.round(amt * 0.05 * 100) / 100;
+    document.getElementById("out95").textContent = "Nu. " + p95;
+    document.getElementById("out5").textContent = "Nu. " + p5;
+    document.getElementById("receiptPreview").textContent =
+      amt > 0
+        ? "Delivery confirmed! Nu. " + p95 + " (95%) has been sent to your DK account (5% platform fee: Nu. " + p5 + "). Kadrinchey for earning with Tshongpoen Norbu!"
+        : "Enter a deal amount above to generate the payout receipt message.";
+  }
+
+  function copyText(id) {
+    var txt = document.getElementById(id).textContent;
+    navigator.clipboard.writeText(txt);
+    alert("Copied to clipboard!");
+  }
+
+  function parseCSV(text) {
+    var rows = [], row = [], col = "", inQuotes = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (inQuotes) {
+        if (c === '"' && text[i + 1] === '"') { col += '"'; i++; }
+        else if (c === '"') { inQuotes = false; }
+        else { col += c; }
+      } else {
+        if (c === '"') { inQuotes = true; }
+        else if (c === ',') { row.push(col.trim()); col = ""; }
+        else if (c === '\n' || c === '\r') {
+          if (c === '\r' && text[i + 1] === '\n') i++;
+          row.push(col.trim());
+          if (row.length > 1 || row[0] !== "") rows.push(row);
+          row = []; col = "";
+        } else { col += c; }
+      }
+    }
+    if (col !== "" || row.length > 0) { row.push(col.trim()); rows.push(row); }
+    return rows;
+  }
+
+  fetch(SHEET_CSV_URL + "&t=" + Date.now(), { cache: "no-store" })
+    .then(function(res) { return res.text(); })
+    .then(function(csv) {
+      var rows = parseCSV(csv);
+      var total = 0, live = 0, taxi = 0, html = "";
+
+      for (var r = 1; r < rows.length; r++) {
+        var c = rows[r];
+        if (!c[1]) continue;
+        total++;
+        var show = (c[6] || "").toLowerCase();
+        var isLive = (show !== "no" && show !== "hide");
+        if (isLive) live++;
+
+        var itemName = c[4] || "Item";
+        var payoutInfo = c[5] || "No DK/Phone listed";
+        var price = c[8] || c[9] || "";
+        var del = (c[9] || c[10] || "").replace(/^[\]•\s]+/, "");
+        if (del.toLowerCase().indexOf("taxi") !== -1) taxi++;
+
+        var cleanPhone = payoutInfo.replace(/\D/g, "");
+        if (cleanPhone.length === 8) cleanPhone = "975" + cleanPhone;
+        var waLink = cleanPhone.length >= 8
+          ? "https:" + SLASH + SLASH + "wa.me" + SLASH + cleanPhone + "?text=" + encodeURIComponent("Kuzuzangpo " + c[1] + "! Tshongpoen Norbu has an update for your listing: " + itemName)
+          : "#";
+
+        html +=
+          '<div class="earner-row">' +
+            '<div>' +
+              '<strong>' + c[1] + '</strong> (' + (c[2] || "Bhutan") + ') &bull; <span style="color:#059669;font-weight:700;">' + (isLive ? 'LIVE' : 'HIDDEN') + '</span><br/>' +
+              '<span style="font-size:0.86rem;color:#475569;">' + itemName + (price ? ' &mdash; <b>Nu. ' + price + '</b>' : '') + '</span><br/>' +
+              '<span style="font-size:0.8rem;color:#b45309;font-weight:700;">DK / WhatsApp: ' + payoutInfo + '</span>' +
+            '</div>' +
+            (cleanPhone.length >= 8 ? '<a class="btn btn-green" style="width:auto;padding:8px 12px;font-size:0.8rem;" href="' + waLink + '" target="_blank">Message</a>' : '') +
+          '</div>';
+      }
+
+      document.getElementById("statTotal").textContent = total;
+      document.getElementById("statLive").textContent = live;
+      document.getElementById("statTaxi").textContent = taxi;
+      document.getElementById("earnerList").innerHTML = html || "No submissions found yet.";
+    });
+</script>
+</body>
+</html>
