@@ -446,3 +446,19 @@ h2 {
   box-shadow: var(--shadow-dock);
   pointer-events: auto;
 }
+
+.price-badge {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #b45309;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 6px;
+}
