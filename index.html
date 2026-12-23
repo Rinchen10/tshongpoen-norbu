@@ -200,7 +200,7 @@
       : html;
   }
 
-  fetch(SHEET_CSV_URL)
+  fetch(SHEET_CSV_URL + "&t=" + Date.now(), { cache: "no-store" })
     .then(function(res) { return res.text(); })
     .then(function(csvText) {
       var rows = parseCSV(csvText);
